@@ -20,6 +20,9 @@ import articleCover from './article-cover.webp';
 import avatar1 from './avatar-1.webp';
 import avatar2 from './avatar-2.webp';
 import avatar3 from './avatar-3.webp';
+import offerHero from './offer-hero.webp';
+import offerPreview from './offer-preview.webp';
+import offerSurat from './offer-surat.webp';
 
 export interface SiteImage {
   src: ImageMetadata;
@@ -54,6 +57,18 @@ export const images = {
   articleCover: {
     src: articleCover,
     alt: 'A desk with a laptop and a notebook',
+  },
+  offerHero: {
+    src: offerHero,
+    alt: 'Ilustrasi orang tua mencari nama sekolah di ponsel, dan dari ponsel itu terbuka halaman website sekolah',
+  },
+  offerPreview: {
+    src: offerPreview,
+    alt: 'Ilustrasi contoh tampilan website sekolah di laptop dan ponsel',
+  },
+  offerSurat: {
+    src: offerSurat,
+    alt: 'Ilustrasi surat pengajuan dalam amplop di samping ponsel dengan balon percakapan WhatsApp',
   },
 } satisfies Record<string, SiteImage>;
 
