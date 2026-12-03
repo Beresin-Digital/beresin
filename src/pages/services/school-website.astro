@@ -1,0 +1,695 @@
+---
+import { getImage, Picture } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Faq from '../../components/sections/Faq.astro';
+import {
+  ArrowUpRight,
+  BarChart3,
+  Check,
+  Clock,
+  FileText,
+  Mail,
+  MessageCircle,
+  ShieldCheck,
+  Video,
+  Wrench,
+} from '@lucide/astro';
+import { images } from '../../assets/images/manifest';
+import { site, whatsappLink } from '../../data/site';
+import { breadcrumbs, faqPage, webPage } from '../../lib/seo';
+
+const title = 'Website Sekolah Siap PPDB | Beresin Digital';
+const description =
+  'Website resmi untuk sekolah: PPDB terintegrasi, berita dan galeri yang bisa dikelola sendiri, dan perawatan satu tahun. Lihat dulu contoh desain sekolahmu, bayar hanya kalau kamu setuju.';
+
+const pageUrl = `${site.url}/services/school-website`;
+
+const waPreview =
+  'Halo Beresin Digital, saya mau minta preview gratis untuk website sekolah kami. Nama sekolah: ';
+const waPilot =
+  'Halo Beresin Digital, saya mau ambil slot pilot Website Sekolah Siap PPDB untuk sekolah kami. Nama sekolah: ';
+const waYayasan =
+  'Halo Beresin Digital, saya mau tanya paket yayasan untuk Website Sekolah Siap PPDB. Jumlah unit: ';
+
+/**
+ * FAQ for this page. Answers are plain text, never HTML: the same strings feed
+ * the accordion and the FAQPage JSON-LD, so nothing here can smuggle markup
+ * into structured data. Every answer is a fact from the offer or a commitment
+ * already agreed in the founder pack, no invented timelines or prices.
+ */
+const faq = [
+  {
+    question: 'Saya harus lewat yayasan. Bagaimana caranya?',
+    answer:
+      'Kami siapkan surat pengajuan yang sudah berisi preview, harga, dan garansi. Kamu tinggal meneruskannya ke grup WhatsApp yayasan. Keputusan tetap di yayasan, dan preview-nya gratis apa pun hasilnya.',
+  },
+  {
+    question: 'Website lama kami masih bisa diperbaiki. Kenapa ganti?',
+    answer:
+      'Kalau website lama masih bisa diperbaiki, perbaiki dulu. Kami tidak akan menyuruhmu ganti kalau tidak perlu. Minta preview gratis dulu, bandingkan sendiri, baru putuskan.',
+  },
+  {
+    question: 'Berapa lama sampai website live?',
+    answer:
+      'Paling lambat 30 hari setelah materi lengkap: foto, teks profil, logo, dan dokumen domain. Jam 30 hari tidak jalan sebelum materi lengkap. Kalau lewat dari itu karena kami, uang kembali 100%.',
+  },
+  {
+    question: 'Berapa biaya tahun kedua?',
+    answer:
+      'Harga perpanjangan tahun kedua tertulis di kontrak sebelum kamu bayar, jadi tidak ada biaya kejutan di tahun kedua.',
+  },
+  {
+    question: 'Apakah preview-nya benar website sekolah kami, bukan template?',
+    answer:
+      'Preview dibuat dari halaman sekolahmu di direktori kami, dengan data dan foto aslimu. Kalau ada data yang salah, beri tahu kami dan kami perbaiki. Yang kamu lihat adalah halamanmu, bukan template ganti nama.',
+  },
+];
+
+/**
+ * Structured data: the page node, breadcrumbs, and an FAQPage mirroring the
+ * visible accordion below.
+ */
+const jsonLd = [
+  webPage({ url: pageUrl, name: title, description, lang: 'id' }),
+  breadcrumbs([
+    { name: 'Beranda', url: site.url },
+    { name: 'Layanan', url: `${site.url}/services` },
+    { name: 'Website Sekolah Siap PPDB', url: pageUrl },
+  ]),
+  faqPage(faq),
+];
+
+// Preload the hero (LCP) image with the same widths/sizes the band below
+// uses, so the preload and the `<img>` resolve to the same URLs and the
+// browser reuses the preloaded file instead of fetching twice.
+const heroPreload = await getImage({
+  src: images.offerHero.src,
+  widths: [640, 960, 1280, 1600],
+  formats: ['webp'],
+});
+const heroSizes = '(min-width: 1280px) 1280px, 100vw';
+
+const marqueeItems = [
+  'Bayar kalau desain disetujui',
+  'Live 30 hari atau uang kembali',
+  'Perawatan 1 tahun tertulis',
+];
+
+const steps = [
+  {
+    title: 'Minta preview gratis',
+    description:
+      'Kirim nama sekolahmu lewat WhatsApp. Kami buatkan contoh desain dari halaman sekolahmu di direktori.',
+    output: 'Contoh desain',
+  },
+  {
+    title: 'Teruskan ke yayasan',
+    description:
+      'Preview, harga, dan garansi sudah kami tulis dalam surat pengajuan. Kamu tinggal meneruskannya.',
+    output: 'Surat pengajuan',
+  },
+  {
+    title: 'Setuju, baru bayar',
+    description:
+      'Yayasan setuju dengan desainnya, kamu bayar. Tidak ada DP sebelum kamu melihat desainnya.',
+    output: 'Pembayaran',
+  },
+  {
+    title: 'Live dalam 30 hari',
+    description:
+      'Website tayang paling lambat 30 hari setelah materi lengkap. Kalau lewat karena kami, uang kembali 100%.',
+    output: 'Website live',
+  },
+];
+
+const guarantees = [
+  {
+    title: 'Bayar kalau setuju',
+    description:
+      'Kamu bayar setelah yayasan menyetujui desainnya. Sebelum itu, tidak ada yang kamu bayar.',
+    icon: ShieldCheck,
+  },
+  {
+    title: 'Live 30 hari atau uang kembali',
+    description:
+      'Website tayang paling lambat 30 hari setelah materi lengkap. Kalau lewat karena kami, uangmu kembali 100%.',
+    icon: Clock,
+  },
+  {
+    title: 'Perawatan 1 tahun',
+    description:
+      'Perbaikan bug gratis dan pendampingan WhatsApp, maks 1 jam per bulan, selama setahun. Tertulis di kontrak.',
+    icon: Wrench,
+  },
+];
+
+const bonuses = [
+  {
+    title: 'Surat pengajuan yayasan',
+    description:
+      'Siap kirim, sudah berisi preview, harga, dan garansi. Kamu tidak perlu menulis dari nol.',
+    icon: FileText,
+  },
+  {
+    title: 'Laporan Sekolahmu di Google',
+    description:
+      'Laporan tentang pencarian nama sekolahmu di Google: apa yang dicari orang, dan halaman apa yang mereka buka.',
+    icon: BarChart3,
+  },
+  {
+    title: 'Video panduan 10 menit',
+    description:
+      'Pelatihan operator dan video panduan 10 menit, supaya timmu bisa memperbarui berita dan galeri sendiri.',
+    icon: Video,
+  },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  jsonLd={jsonLd}
+  locale="id"
+  preloadImage={{ srcset: heroPreload.srcSet.attribute, sizes: heroSizes }}
+>
+  <PageHeader
+    eyebrow="Website Sekolah Siap PPDB"
+    title="Sekolahmu sudah dicari. Saatnya punya website resmi."
+    lead="Lihat dulu contoh desain sekolahmu sendiri. Bayar hanya kalau kamu setuju. Kami yang merawatnya selama setahun."
+  >
+    <div class="mt-8 flex flex-wrap items-center gap-3">
+      <a
+        href={whatsappLink(waPreview)}
+        class="font-mono inline-flex items-center gap-2 rounded-full border border-black bg-brand-lime px-6 py-3.5 text-xs font-black uppercase tracking-wider text-black shadow-[3px_3px_0px_#0D0F12] transition-all hover:bg-brand-lime-hover"
+      >
+        <MessageCircle class="h-4 w-4" stroke-width={2.5} />
+        Minta preview gratis
+      </a>
+      <a
+        href="#paket"
+        class="font-mono inline-flex items-center gap-2 rounded-full border border-black bg-white px-6 py-3.5 text-xs font-extrabold uppercase tracking-wider text-brand-dark shadow-[3px_3px_0px_#0D0F12] transition-all hover:bg-brand-surface"
+      >
+        Lihat paket dan harga
+        <ArrowUpRight class="h-4 w-4" stroke-width={2.5} />
+      </a>
+    </div>
+  </PageHeader>
+
+  <!-- Hero visual. Full-width band, same black frame and solid shadow as the
+       homepage hero photo. The illustration is the LCP element, so it is eager
+       with fetchpriority high and preloaded in the head above. -->
+  <section class="border-b border-gray-200 bg-white py-12 lg:py-16" aria-label="Ilustrasi preview">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="relative overflow-hidden rounded-3xl border-2 border-black shadow-[8px_8px_0px_#0D0F12]">
+        <Picture
+          src={images.offerHero.src}
+          formats={['webp']}
+          fallbackFormat="webp"
+          widths={[640, 960, 1280, 1600]}
+          sizes={heroSizes}
+          alt={images.offerHero.alt}
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+          class="h-auto w-full"
+        />
+        <div
+          class="absolute bottom-4 left-4 flex items-center gap-2 rounded-2xl border border-black bg-white/90 px-4 py-2 text-xs font-black shadow-md backdrop-blur-md"
+        >
+          <span class="h-2.5 w-2.5 animate-pulse rounded-full bg-green-500"></span>
+          <span>Contoh desain gratis, sebelum bayar apa pun</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Marquee. Same tilted lime band as the homepage, with this page's three
+       guarantees. Decorative repetition only: the guarantees also appear as
+       real content in the dark section below, so this band is aria-hidden. -->
+  <div class="overflow-x-clip">
+    <section
+      class="my-2 -rotate-1 scale-100 overflow-hidden border-y-2 border-black bg-brand-lime py-4 font-display text-xl font-black uppercase tracking-wider text-black sm:text-2xl"
+      aria-hidden="true"
+    >
+      <div class="animate-marquee will-change-transform flex w-max">
+        {
+          [0, 1].map(() => (
+            <div class="flex shrink-0 items-center gap-8 pr-8">
+              {marqueeItems.map((item) => (
+                <>
+                  <span>{item}</span>
+                  <svg class="inline h-5 w-5 fill-black" viewBox="0 0 24 24" aria-hidden="true">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                  </svg>
+                </>
+              ))}
+            </div>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+
+  <!-- Kenapa. The problem in the buyer's words, with the directory's real
+       numbers. Each number is labelled as a directory fact, not a promise
+       about the reader's school. -->
+  <section id="kenapa" class="border-b border-gray-200 bg-white py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-6">
+          <p class="mb-3 inline-flex items-center gap-2 font-mono text-xs font-extrabold uppercase tracking-widest">
+            <span class="rounded border border-black bg-brand-lime px-3 py-1 text-black shadow-[2px_2px_0px_#0D0F12]">
+              Kenapa
+            </span>
+          </p>
+          <h2
+            class="font-display text-3xl font-black uppercase leading-none tracking-tight text-brand-dark sm:text-5xl"
+          >
+            Orang tua mencari nama sekolahmu di Google. Yang muncul bukan website resminya.
+          </h2>
+          <p class="mt-4 max-w-xl text-sm font-medium leading-relaxed text-gray-700 sm:text-base">
+            Setiap bulan, ratusan orang tua mencari nama sekolah di Google. Mereka mendarat di
+            direktori kami, bukan di website resmi sekolah, karena website itu belum ada atau
+            sudah mati. Ini yang mereka lihat kalau sekolahmu punya website sendiri.
+          </p>
+
+          <dl class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div class="rounded-2xl border-2 border-black bg-brand-surface p-4 shadow-[4px_4px_0px_#0D0F12]">
+              <dt class="sr-only">Sekolah di direktori</dt>
+              <dd class="font-display text-3xl font-black tabular-nums text-brand-dark">18.320</dd>
+              <dd class="mt-1 text-xs font-medium leading-relaxed text-gray-700">
+                sekolah sudah terdaftar di direktori kami, di 29 kabupaten dan kota
+              </dd>
+            </div>
+            <div class="rounded-2xl border-2 border-black bg-brand-surface p-4 shadow-[4px_4px_0px_#0D0F12]">
+              <dt class="sr-only">Klik dari pencarian nama sekolah</dt>
+              <dd class="font-display text-3xl font-black tabular-nums text-brand-dark">700</dd>
+              <dd class="mt-1 text-xs font-medium leading-relaxed text-gray-700">
+                klik dalam 28 hari terakhir, dari pencarian nama sekolah di Google
+              </dd>
+            </div>
+            <div class="rounded-2xl border-2 border-black bg-brand-surface p-4 shadow-[4px_4px_0px_#0D0F12]">
+              <dt class="sr-only">Sekolah yang websitenya mati</dt>
+              <dd class="font-display text-3xl font-black tabular-nums text-brand-dark">292</dd>
+              <dd class="mt-1 text-xs font-medium leading-relaxed text-gray-700">
+                sekolah yang websitenya sudah mati atau tidak bisa dibuka
+              </dd>
+            </div>
+          </dl>
+          <p class="font-mono mt-4 text-[11px] font-medium uppercase tracking-wide text-gray-500">
+            Angka dari direktori Beresin Digital dan Google Search Console, per 1 Desember 2026.
+          </p>
+        </div>
+
+        <div class="lg:col-span-6">
+          <figure class="relative overflow-hidden rounded-3xl border-2 border-black shadow-[8px_8px_0px_#0D0F12]">
+            <Picture
+              src={images.offerPreview.src}
+              formats={['webp']}
+              fallbackFormat="webp"
+              widths={[400, 600, 800, 1200]}
+              sizes="(min-width: 1024px) 45vw, 100vw"
+              alt={images.offerPreview.alt}
+              loading="lazy"
+              decoding="async"
+              class="h-auto w-full"
+            />
+          </figure>
+          <figcaption class="mt-3 text-center text-xs font-medium text-gray-600">
+            Contoh tampilan website sekolah di laptop dan ponsel.
+          </figcaption>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cara kerja. Four steps, numbered like the Process section but local to
+       this page: the shared Process component carries the agency engagement
+       flow, not this offer's flow. -->
+  <section id="cara-kerja" class="border-b border-gray-200 bg-brand-surface py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-12 max-w-2xl">
+        <p class="mb-3 inline-flex items-center gap-2 font-mono text-xs font-extrabold uppercase tracking-widest">
+          <span class="rounded border border-black bg-brand-lime px-3 py-1 text-black shadow-[2px_2px_0px_#0D0F12]">
+            Cara kerja
+          </span>
+        </p>
+        <h2
+          class="font-display text-3xl font-black uppercase leading-none tracking-tight text-brand-dark sm:text-5xl"
+        >
+          Dari preview sampai live, empat langkah.
+        </h2>
+        <p class="mt-4 text-sm font-medium leading-relaxed text-gray-700 sm:text-base">
+          Tidak ada formulir panjang dan tidak ada pertemuan yang bertele-tele. Empat langkah ini
+          yang terjadi.
+        </p>
+      </div>
+
+      <ol class="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+        {
+          steps.map((step, i) => (
+            <li class="relative flex gap-5 lg:flex-col lg:gap-5">
+              <span
+                class="font-display relative z-10 flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-black bg-brand-lime text-lg font-black tabular-nums text-black shadow-[3px_3px_0px_#0D0F12]"
+                aria-hidden="true"
+              >
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <div class="min-w-0 flex-1">
+                <h3 class="font-display text-lg font-black uppercase leading-tight tracking-tight text-brand-dark">
+                  {step.title}
+                </h3>
+                <p class="mt-2 text-xs font-medium leading-relaxed text-gray-700 sm:text-sm">
+                  {step.description}
+                </p>
+                <p class="font-mono mt-3 inline-flex rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-gray-600">
+                  {step.output}
+                </p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Paket dan harga. Better is the headline offer, Good is the smaller
+       alternative, and the yayasan package is a callout row, not a third
+       equal column: the three are not the same kind of choice. -->
+  <section id="paket" class="border-b border-gray-200 bg-white py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-10 max-w-2xl">
+        <p class="mb-3 inline-flex items-center gap-2 font-mono text-xs font-extrabold uppercase tracking-widest">
+          <span class="rounded border border-black bg-brand-lime px-3 py-1 text-black shadow-[2px_2px_0px_#0D0F12]">
+            Paket dan harga
+          </span>
+        </p>
+        <h2
+          class="font-display text-3xl font-black uppercase leading-none tracking-tight text-brand-dark sm:text-5xl"
+        >
+          Paket dan harga.
+        </h2>
+        <p class="mt-4 text-sm font-medium leading-relaxed text-gray-700 sm:text-base">
+          Satu harga, sekali bayar. Yang membedakan paket adalah kelengkapan dan garansinya.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- Better: the headline offer. -->
+        <article
+          class="rounded-3xl border-2 border-black bg-white p-6 shadow-[6px_6px_0px_#0D0F12] sm:p-8 lg:col-span-7"
+        >
+          <p class="mb-4 inline-flex items-center gap-2 font-mono text-xs font-extrabold uppercase tracking-widest">
+            <span class="rounded border border-black bg-brand-lime px-3 py-1 text-black shadow-[2px_2px_0px_#0D0F12]">
+              Paket yang kami sarankan
+            </span>
+          </p>
+          <h3 class="font-display text-2xl font-black uppercase tracking-tight text-brand-dark">
+            Better
+          </h3>
+          <p class="mt-3 flex items-baseline gap-2">
+            <span class="font-display text-4xl font-black tabular-nums text-brand-dark sm:text-5xl">
+              Rp3.500.000
+            </span>
+            <span class="text-sm font-medium text-gray-600">sekali bayar</span>
+          </p>
+          <ul class="mt-6 space-y-3">
+            <li class="flex items-start gap-3 text-sm font-medium leading-relaxed text-gray-700">
+              <Check class="mt-0.5 h-5 w-5 shrink-0 text-brand-dark" stroke-width={2.5} />
+              Profil sekolah lengkap
+            </li>
+            <li class="flex items-start gap-3 text-sm font-medium leading-relaxed text-gray-700">
+              <Check class="mt-0.5 h-5 w-5 shrink-0 text-brand-dark" stroke-width={2.5} />
+              PPDB terintegrasi dengan formulir pendaftaran
+            </li>
+            <li class="flex items-start gap-3 text-sm font-medium leading-relaxed text-gray-700">
+              <Check class="mt-0.5 h-5 w-5 shrink-0 text-brand-dark" stroke-width={2.5} />
+              Berita dan galeri yang bisa dikelola sendiri
+            </li>
+            <li class="flex items-start gap-3 text-sm font-medium leading-relaxed text-gray-700">
+              <Check class="mt-0.5 h-5 w-5 shrink-0 text-brand-dark" stroke-width={2.5} />
+              Pelatihan operator
+            </li>
+            <li class="flex items-start gap-3 text-sm font-medium leading-relaxed text-gray-700">
+              <Check class="mt-0.5 h-5 w-5 shrink-0 text-brand-dark" stroke-width={2.5} />
+              Perawatan 1 tahun: perbaikan bug gratis dan pendampingan WhatsApp maks 1 jam per
+              bulan
+            </li>
+            <li class="flex items-start gap-3 text-sm font-medium leading-relaxed text-gray-700">
+              <Check class="mt-0.5 h-5 w-5 shrink-0 text-brand-dark" stroke-width={2.5} />
+              Harga perpanjangan tahun kedua tertulis di kontrak
+            </li>
+          </ul>
+          <a
+            href={whatsappLink(waPreview)}
+            class="font-mono mt-8 inline-flex items-center gap-2 rounded-full border border-black bg-brand-lime px-6 py-3.5 text-xs font-black uppercase tracking-wider text-black shadow-[3px_3px_0px_#0D0F12] transition-all hover:bg-brand-lime-hover"
+          >
+            <MessageCircle class="h-4 w-4" stroke-width={2.5} />
+            Minta preview gratis
+          </a>
+        </article>
+
+        <!-- Good: the smaller alternative. -->
+        <article
+          class="rounded-3xl border-2 border-black bg-brand-surface p-6 shadow-[6px_6px_0px_#0D0F12] sm:p-8 lg:col-span-5"
+        >
+          <h3 class="font-display text-2xl font-black uppercase tracking-tight text-brand-dark">
+            Good
+          </h3>
+          <p class="mt-3 flex items-baseline gap-2">
+            <span class="font-display text-4xl font-black tabular-nums text-brand-dark sm:text-5xl">
+              Rp2.500.000
+            </span>
+            <span class="text-sm font-medium text-gray-600">sekali bayar</span>
+          </p>
+          <ul class="mt-6 space-y-3">
+            <li class="flex items-start gap-3 text-sm font-medium leading-relaxed text-gray-700">
+              <Check class="mt-0.5 h-5 w-5 shrink-0 text-brand-dark" stroke-width={2.5} />
+              Profil sekolah lengkap
+            </li>
+            <li class="flex items-start gap-3 text-sm font-medium leading-relaxed text-gray-700">
+              <Check class="mt-0.5 h-5 w-5 shrink-0 text-brand-dark" stroke-width={2.5} />
+              Formulir PPDB dasar
+            </li>
+            <li class="flex items-start gap-3 text-sm font-medium leading-relaxed text-gray-700">
+              <Check class="mt-0.5 h-5 w-5 shrink-0 text-brand-dark" stroke-width={2.5} />
+              Domain .sch.id dan hosting 1 tahun
+            </li>
+          </ul>
+          <p class="mt-6 rounded-xl border border-gray-300 bg-white p-4 text-xs font-medium leading-relaxed text-gray-700">
+            Garansi penuh hanya di paket Better dan Best. Paket ini bergaransi perbaikan bug 30
+            hari setelah live.
+          </p>
+          <a
+            href={whatsappLink(waPreview)}
+            class="font-mono mt-6 inline-flex items-center gap-2 rounded-full border border-black bg-white px-6 py-3.5 text-xs font-extrabold uppercase tracking-wider text-brand-dark shadow-[3px_3px_0px_#0D0F12] transition-all hover:bg-brand-surface"
+          >
+            <MessageCircle class="h-4 w-4" stroke-width={2.5} />
+            Minta preview gratis
+          </a>
+        </article>
+      </div>
+
+      <!-- Yayasan package: a callout row, not a third pricing column. -->
+      <div
+        class="mt-6 flex flex-col gap-4 rounded-3xl border-2 border-black bg-white p-6 shadow-[6px_6px_0px_#0D0F12] sm:p-8 lg:flex-row lg:items-center lg:justify-between"
+      >
+        <div>
+          <h3 class="font-display text-xl font-black uppercase tracking-tight text-brand-dark">
+            Punya beberapa unit?
+          </h3>
+          <p class="mt-2 max-w-2xl text-sm font-medium leading-relaxed text-gray-700">
+            Paket yayasan: Rp3.500.000 untuk unit pertama, ditambah Rp1.500.000 per unit
+            tambahan. Perawatan dan garansinya sama dengan paket Better.
+          </p>
+        </div>
+        <a
+          href={whatsappLink(waYayasan)}
+          class="font-mono inline-flex shrink-0 items-center gap-2 rounded-full border border-black bg-white px-6 py-3.5 text-xs font-extrabold uppercase tracking-wider text-brand-dark shadow-[3px_3px_0px_#0D0F12] transition-all hover:bg-brand-surface"
+        >
+          Tanya paket yayasan
+          <ArrowUpRight class="h-4 w-4" stroke-width={2.5} />
+        </a>
+      </div>
+
+      <!-- Pilot. The slot count is real at publish time (3). Update the number
+           below and the closing date when a slot is taken. -->
+      <div
+        class="mt-6 rounded-3xl border-2 border-black bg-brand-lime p-6 shadow-[6px_6px_0px_#0D0F12] sm:p-8"
+      >
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <p class="font-mono text-xs font-extrabold uppercase tracking-widest text-black">
+              Pilot
+            </p>
+            <h3
+              class="font-display mt-2 text-2xl font-black uppercase leading-tight tracking-tight text-black sm:text-3xl"
+            >
+              3 sekolah pertama mendapat paket Better seharga Rp2.500.000.
+            </h3>
+            <p class="mt-2 max-w-2xl text-sm font-medium leading-relaxed text-gray-800">
+              Ditutup 31 Januari 2027, atau setelah 3 sekolah mendaftar. Sebagai gantinya, sekolah
+              pilot menjadi studi kasus pertama kami dan bersedia dihubungi calon sekolah lain.
+            </p>
+          </div>
+          <a
+            href={whatsappLink(waPilot)}
+            class="font-mono inline-flex shrink-0 items-center gap-2 rounded-full border border-black bg-brand-dark px-6 py-3.5 text-xs font-black uppercase tracking-wider text-white shadow-[3px_3px_0px_#FFFFFF] transition-all hover:bg-black"
+          >
+            Ambil slot pilot
+            <ArrowUpRight class="h-4 w-4 text-brand-lime" stroke-width={2.5} />
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Jaminan. Dark, to give the page a definite middle and to make the
+       guarantees the most visible promise on the page. -->
+  <section class="border-b border-black bg-brand-dark py-16 text-white sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-10 max-w-2xl">
+        <p class="mb-3 inline-flex items-center gap-2 font-mono text-xs font-extrabold uppercase tracking-widest">
+          <span class="rounded border border-black bg-brand-lime px-3 py-1 text-black shadow-[2px_2px_0px_#FFFFFF]">
+            Jaminan
+          </span>
+        </p>
+        <h2
+          class="font-display text-3xl font-black uppercase leading-none tracking-tight text-white sm:text-5xl"
+        >
+          Tiga hal yang kami jamin, tertulis.
+        </h2>
+        <p class="mt-4 text-sm font-medium leading-relaxed text-gray-300 sm:text-base">
+          Bukan janji di WhatsApp. Ketiganya tertulis di kontrak sebelum kamu bayar.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+        {
+          guarantees.map((g, i) => (
+            <article class="rounded-3xl border border-white/20 bg-white/5 p-6 sm:p-8">
+              <p
+                class="font-display text-4xl font-black tabular-nums text-brand-lime"
+                aria-hidden="true"
+              >
+                {String(i + 1).padStart(2, '0')}
+              </p>
+              <g.icon class="mt-4 h-6 w-6 text-brand-lime" stroke-width={2} aria-hidden="true" />
+              <h3 class="font-display mt-3 text-xl font-black uppercase leading-tight tracking-tight text-white">
+                {g.title}
+              </h3>
+              <p class="mt-2 text-sm font-medium leading-relaxed text-gray-300">{g.description}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Bonus. The letter illustration sits beside the three bonuses: the
+       letter is the yayasan path, the chat is the follow-up. -->
+  <section id="bonus" class="border-b border-gray-200 bg-white py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-6">
+          <figure class="relative overflow-hidden rounded-3xl border-2 border-black shadow-[8px_8px_0px_#0D0F12]">
+            <Picture
+              src={images.offerSurat.src}
+              formats={['webp']}
+              fallbackFormat="webp"
+              widths={[400, 600, 800, 1200]}
+              sizes="(min-width: 1024px) 45vw, 100vw"
+              alt={images.offerSurat.alt}
+              loading="lazy"
+              decoding="async"
+              class="h-auto w-full"
+            />
+          </figure>
+          <figcaption class="mt-3 text-center text-xs font-medium text-gray-600">
+            Surat pengajuan dan kabar terbaru lewat WhatsApp.
+          </figcaption>
+        </div>
+
+        <div class="lg:col-span-6">
+          <p class="mb-3 inline-flex items-center gap-2 font-mono text-xs font-extrabold uppercase tracking-widest">
+            <span class="rounded border border-black bg-brand-lime px-3 py-1 text-black shadow-[2px_2px_0px_#0D0F12]">
+              Bonus
+            </span>
+          </p>
+          <h2
+            class="font-display text-3xl font-black uppercase leading-none tracking-tight text-brand-dark sm:text-5xl"
+          >
+            Tiga bonus, tanpa biaya tambahan.
+          </h2>
+          <p class="mt-4 max-w-xl text-sm font-medium leading-relaxed text-gray-700 sm:text-base">
+            Ketiganya sudah termasuk di paket Better dan Best. Tidak ada yang perlu kamu tambah.
+          </p>
+
+          <ul class="mt-8 space-y-6">
+            {
+              bonuses.map((b) => (
+                <li class="flex items-start gap-4">
+                  <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-black bg-brand-lime shadow-[3px_3px_0px_#0D0F12]">
+                    <b.icon class="h-5 w-5 text-black" stroke-width={2.25} aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h3 class="font-display text-lg font-black uppercase leading-tight tracking-tight text-brand-dark">
+                      {b.title}
+                    </h3>
+                    <p class="mt-1 text-sm font-medium leading-relaxed text-gray-700">
+                      {b.description}
+                    </p>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Faq items={faq} locale="id" />
+
+  <!-- Closing CTA. Dark, to echo the homepage Services band and give the page
+       a definite end. This is a next step, not a repeat of the pitch. -->
+  <section class="border-b border-black bg-brand-dark py-16 text-white sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+        <div class="lg:col-span-8">
+          <p class="font-mono mb-3 text-xs font-extrabold uppercase tracking-widest text-brand-lime">
+            Langkah berikutnya
+          </p>
+          <h2
+            class="font-display text-3xl font-black uppercase leading-none tracking-tight text-white sm:text-5xl"
+          >
+            Minta preview gratis hari ini.
+          </h2>
+          <p class="mt-4 max-w-2xl text-sm font-medium leading-relaxed text-gray-300 sm:text-base">
+            Kirim nama sekolahmu. Kami buatkan contoh desainnya, gratis, dan kamu yang menilai
+            apakah layak diteruskan ke yayasan.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-3 lg:col-span-4">
+          <a
+            href={whatsappLink(waPreview)}
+            class="font-mono inline-flex items-center justify-center gap-2 rounded-full border border-black bg-brand-lime px-6 py-3.5 text-xs font-black uppercase tracking-wider text-black shadow-[3px_3px_0px_#FFFFFF] transition-colors hover:bg-brand-lime-hover"
+          >
+            <MessageCircle class="h-4 w-4" stroke-width={2.5} />
+            Minta preview gratis
+          </a>
+
+          <a
+            href={`mailto:${site.emailProcurement}`}
+            class="font-mono inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-6 py-3.5 text-xs font-extrabold uppercase tracking-wider text-white transition-all hover:bg-white/20"
+          >
+            <Mail class="h-4 w-4" stroke-width={2.25} />
+            Email kami
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

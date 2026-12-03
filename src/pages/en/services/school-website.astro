@@ -1,0 +1,696 @@
+---
+import { getImage, Picture } from 'astro:assets';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import Faq from '../../../components/sections/Faq.astro';
+import {
+  ArrowUpRight,
+  Check,
+  Clock,
+  FileText,
+  Mail,
+  MessageCircle,
+  Search,
+  ShieldCheck,
+  Video,
+  Wrench,
+} from '@lucide/astro';
+import { images } from '../../../assets/images/manifest';
+import { site, whatsappLink } from '../../../data/site';
+import { breadcrumbs, faqPage, webPage } from '../../../lib/seo';
+
+const title = 'School Website Ready for Admissions | Beresin Digital';
+const description =
+  'An official website for your school: integrated admissions, news and a gallery you can manage yourself, and one year of maintenance. See a free preview of your own school first, pay only if you approve it.';
+
+const pageUrl = `${site.url}/en/services/school-website`;
+
+const waPreview =
+  'Hello Beresin Digital, I would like a free preview for our school website. School name: ';
+const waPilot =
+  'Hello Beresin Digital, I would like a pilot slot for the School Website Ready for Admissions for our school. School name: ';
+const waYayasan =
+  'Hello Beresin Digital, I would like to ask about the foundation package for the School Website Ready for Admissions. Number of units: ';
+
+/**
+ * FAQ for this page. Answers are plain text, never HTML: the same strings feed
+ * the accordion and the FAQPage JSON-LD, so nothing here can smuggle markup
+ * into structured data. Every answer is a fact from the offer or a commitment
+ * already agreed in the founder pack, no invented timelines or prices.
+ */
+const faq = [
+  {
+    question: 'Our decision has to go through the foundation. How does that work?',
+    answer:
+      'We prepare a submission letter that already includes the preview, the price, and the guarantee. You only have to forward it to the foundation WhatsApp group. The decision stays with the foundation, and the preview is free whatever the outcome.',
+  },
+  {
+    question: 'Our old website can still be fixed. Why replace it?',
+    answer:
+      'If the old website can still be fixed, fix it first. We will not tell you to replace it if there is no need. Ask for a free preview first, compare it yourself, then decide.',
+  },
+  {
+    question: 'How long until the website is live?',
+    answer:
+      'At most 30 days after the materials are complete: photos, profile text, logo, and domain documents. The 30-day clock does not start before the materials are complete. If it runs over because of us, you get 100% of your money back.',
+  },
+  {
+    question: 'What does the second year cost?',
+    answer:
+      'The second-year renewal price is written in the contract before you pay, so there are no surprise costs in the second year.',
+  },
+  {
+    question: 'Is the preview really our school website, not a template?',
+    answer:
+      'The preview is built from your school page in our directory, with your own data and photos. If any data is wrong, tell us and we will fix it. What you see is your page, not a renamed template.',
+  },
+];
+
+/**
+ * Structured data: the page node, breadcrumbs, and an FAQPage mirroring the
+ * visible accordion below.
+ */
+const jsonLd = [
+  webPage({ url: pageUrl, name: title, description, lang: 'en' }),
+  breadcrumbs([
+    { name: 'Home', url: site.url },
+    { name: 'Services', url: `${site.url}/en/services` },
+    { name: 'School Website Ready for Admissions', url: pageUrl },
+  ]),
+  faqPage(faq),
+];
+
+// Preload the hero (LCP) image with the same widths/sizes the band below
+// uses, so the preload and the `<img>` resolve to the same URLs and the
+// browser reuses the preloaded file instead of fetching twice.
+const heroPreload = await getImage({
+  src: images.offerHero.src,
+  widths: [640, 960, 1280, 1600],
+  formats: ['webp'],
+});
+const heroSizes = '(min-width: 1280px) 1280px, 100vw';
+
+const marqueeItems = [
+  'Pay only if you approve the design',
+  'Live in 30 days or your money back',
+  'One year of maintenance, in writing',
+];
+
+const steps = [
+  {
+    title: 'Ask for a free preview',
+    description:
+      'Send us your school name on WhatsApp. We make a sample design from your school page in our directory.',
+    output: 'Sample design',
+  },
+  {
+    title: 'Forward it to the foundation',
+    description:
+      'The preview, the price, and the guarantee are already written in a submission letter. You only have to forward it.',
+    output: 'Submission letter',
+  },
+  {
+    title: 'Approve it, then pay',
+    description:
+      'The foundation approves the design, then you pay. No deposit before you have seen the design.',
+    output: 'Payment',
+  },
+  {
+    title: 'Live within 30 days',
+    description:
+      'The website goes live at most 30 days after the materials are complete. If it runs over because of us, you get 100% of your money back.',
+    output: 'Website live',
+  },
+];
+
+const guarantees = [
+  {
+    title: 'Pay only if you approve',
+    description:
+      'You pay after the foundation approves the design. Before that, you pay nothing.',
+    icon: ShieldCheck,
+  },
+  {
+    title: 'Live in 30 days or your money back',
+    description:
+      'The website goes live at most 30 days after the materials are complete. If it runs over because of us, you get 100% of your money back.',
+    icon: Clock,
+  },
+  {
+    title: 'One year of maintenance',
+    description:
+      'Free bug fixes and WhatsApp support, up to 1 hour a month, for a year. Written in the contract.',
+    icon: Wrench,
+  },
+];
+
+const bonuses = [
+  {
+    title: 'Foundation submission letter',
+    description:
+      'Ready to send, already containing the preview, the price, and the guarantee. You do not have to write it from scratch.',
+    icon: FileText,
+  },
+  {
+    title: 'Your School on Google report',
+    description:
+      'A report on searches for your school name on Google: what people search for, and which pages they open.',
+    icon: Search,
+  },
+  {
+    title: '10-minute guide video',
+    description:
+      'Operator training and a 10-minute guide video, so your team can update the news and the gallery on their own.',
+    icon: Video,
+  },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  jsonLd={jsonLd}
+  locale="en"
+  preloadImage={{ srcset: heroPreload.srcSet.attribute, sizes: heroSizes }}
+>
+  <PageHeader
+    eyebrow="School Website Ready for Admissions"
+    title="Parents are already searching for your school. Time to have an official website."
+    lead="See a free preview of your own school's design first. Pay only if you approve it. We look after it for a year."
+  >
+    <div class="mt-8 flex flex-wrap items-center gap-3">
+      <a
+        href={whatsappLink(waPreview)}
+        class="font-mono inline-flex items-center gap-2 rounded-full border border-black bg-brand-lime px-6 py-3.5 text-xs font-black uppercase tracking-wider text-black shadow-[3px_3px_0px_#0D0F12] transition-all hover:bg-brand-lime-hover"
+      >
+        <MessageCircle class="h-4 w-4" stroke-width={2.5} />
+        Ask for a free preview
+      </a>
+      <a
+        href="#packages"
+        class="font-mono inline-flex items-center gap-2 rounded-full border border-black bg-white px-6 py-3.5 text-xs font-extrabold uppercase tracking-wider text-brand-dark shadow-[3px_3px_0px_#0D0F12] transition-all hover:bg-brand-surface"
+      >
+        See packages and prices
+        <ArrowUpRight class="h-4 w-4" stroke-width={2.5} />
+      </a>
+    </div>
+  </PageHeader>
+
+  <!-- Hero visual. Full-width band, same black frame and solid shadow as the
+       homepage hero photo. The illustration is the LCP element, so it is eager
+       with fetchpriority high and preloaded in the head above. -->
+  <section class="border-b border-gray-200 bg-white py-12 lg:py-16" aria-label="Preview illustration">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="relative overflow-hidden rounded-3xl border-2 border-black shadow-[8px_8px_0px_#0D0F12]">
+        <Picture
+          src={images.offerHero.src}
+          formats={['webp']}
+          fallbackFormat="webp"
+          widths={[640, 960, 1280, 1600]}
+          sizes={heroSizes}
+          alt="Illustration of a parent searching for a school name on a phone, and a school website page unfolding from the phone"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+          class="h-auto w-full"
+        />
+        <div
+          class="absolute bottom-4 left-4 flex items-center gap-2 rounded-2xl border border-black bg-white/90 px-4 py-2 text-xs font-black shadow-md backdrop-blur-md"
+        >
+          <span class="h-2.5 w-2.5 animate-pulse rounded-full bg-green-500"></span>
+          <span>Free sample design, before you pay anything</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Marquee. Same tilted lime band as the homepage, with this page's three
+       guarantees. Decorative repetition only: the guarantees also appear as
+       real content in the dark section below, so this band is aria-hidden. -->
+  <div class="overflow-x-clip">
+    <section
+      class="my-2 -rotate-1 scale-100 overflow-hidden border-y-2 border-black bg-brand-lime py-4 font-display text-xl font-black uppercase tracking-wider text-black sm:text-2xl"
+      aria-hidden="true"
+    >
+      <div class="animate-marquee will-change-transform flex w-max">
+        {
+          [0, 1].map(() => (
+            <div class="flex shrink-0 items-center gap-8 pr-8">
+              {marqueeItems.map((item) => (
+                <>
+                  <span>{item}</span>
+                  <svg class="inline h-5 w-5 fill-black" viewBox="0 0 24 24" aria-hidden="true">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                  </svg>
+                </>
+              ))}
+            </div>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+
+  <!-- Why. The problem in the buyer's words, with the directory's real
+       numbers. Each number is labelled as a directory fact, not a promise
+       about the reader's school. -->
+  <section id="why" class="border-b border-gray-200 bg-white py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-6">
+          <p class="mb-3 inline-flex items-center gap-2 font-mono text-xs font-extrabold uppercase tracking-widest">
+            <span class="rounded border border-black bg-brand-lime px-3 py-1 text-black shadow-[2px_2px_0px_#0D0F12]">
+              Why
+            </span>
+          </p>
+          <h2
+            class="font-display text-3xl font-black uppercase leading-none tracking-tight text-brand-dark sm:text-5xl"
+          >
+            Parents search for your school name on Google. What comes up is not its official
+            website.
+          </h2>
+          <p class="mt-4 max-w-xl text-sm font-medium leading-relaxed text-gray-700 sm:text-base">
+            Every month, hundreds of parents search for a school name on Google. They land in our
+            directory, not on the school official website, because that website does not exist
+            yet or is already dead. This is what they see when your school has its own website.
+          </p>
+
+          <dl class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div class="rounded-2xl border-2 border-black bg-brand-surface p-4 shadow-[4px_4px_0px_#0D0F12]">
+              <dt class="sr-only">Schools in the directory</dt>
+              <dd class="font-display text-3xl font-black tabular-nums text-brand-dark">18,320</dd>
+              <dd class="mt-1 text-xs font-medium leading-relaxed text-gray-700">
+                schools already listed in our directory, across 29 regencies and cities
+              </dd>
+            </div>
+            <div class="rounded-2xl border-2 border-black bg-brand-surface p-4 shadow-[4px_4px_0px_#0D0F12]">
+              <dt class="sr-only">Clicks from school-name searches</dt>
+              <dd class="font-display text-3xl font-black tabular-nums text-brand-dark">700</dd>
+              <dd class="mt-1 text-xs font-medium leading-relaxed text-gray-700">
+                clicks in the last 28 days, from school-name searches on Google
+              </dd>
+            </div>
+            <div class="rounded-2xl border-2 border-black bg-brand-surface p-4 shadow-[4px_4px_0px_#0D0F12]">
+              <dt class="sr-only">Schools whose website is dead</dt>
+              <dd class="font-display text-3xl font-black tabular-nums text-brand-dark">292</dd>
+              <dd class="mt-1 text-xs font-medium leading-relaxed text-gray-700">
+                schools whose website is already dead or cannot be opened
+              </dd>
+            </div>
+          </dl>
+          <p class="font-mono mt-4 text-[11px] font-medium uppercase tracking-wide text-gray-500">
+            Figures from the Beresin Digital directory and Google Search Console, as of 1 December
+            2026.
+          </p>
+        </div>
+
+        <div class="lg:col-span-6">
+          <figure class="relative overflow-hidden rounded-3xl border-2 border-black shadow-[8px_8px_0px_#0D0F12]">
+            <Picture
+              src={images.offerPreview.src}
+              formats={['webp']}
+              fallbackFormat="webp"
+              widths={[400, 600, 800, 1200]}
+              sizes="(min-width: 1024px) 45vw, 100vw"
+              alt="Illustration of a sample school website on a laptop and a phone"
+              loading="lazy"
+              decoding="async"
+              class="h-auto w-full"
+            />
+          </figure>
+          <figcaption class="mt-3 text-center text-xs font-medium text-gray-600">
+            A sample school website on a laptop and a phone.
+          </figcaption>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works. Four steps, numbered like the Process section but local
+       to this page: the shared Process component carries the agency
+       engagement flow, not this offer's flow. -->
+  <section id="how-it-works" class="border-b border-gray-200 bg-brand-surface py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-12 max-w-2xl">
+        <p class="mb-3 inline-flex items-center gap-2 font-mono text-xs font-extrabold uppercase tracking-widest">
+          <span class="rounded border border-black bg-brand-lime px-3 py-1 text-black shadow-[2px_2px_0px_#0D0F12]">
+            How it works
+          </span>
+        </p>
+        <h2
+          class="font-display text-3xl font-black uppercase leading-none tracking-tight text-brand-dark sm:text-5xl"
+        >
+          From preview to live, in four steps.
+        </h2>
+        <p class="mt-4 text-sm font-medium leading-relaxed text-gray-700 sm:text-base">
+          No long forms and no drawn-out meetings. These four steps are what happens.
+        </p>
+      </div>
+
+      <ol class="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+        {
+          steps.map((step, i) => (
+            <li class="relative flex gap-5 lg:flex-col lg:gap-5">
+              <span
+                class="font-display relative z-10 flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-black bg-brand-lime text-lg font-black tabular-nums text-black shadow-[3px_3px_0px_#0D0F12]"
+                aria-hidden="true"
+              >
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <div class="min-w-0 flex-1">
+                <h3 class="font-display text-lg font-black uppercase leading-tight tracking-tight text-brand-dark">
+                  {step.title}
+                </h3>
+                <p class="mt-2 text-xs font-medium leading-relaxed text-gray-700 sm:text-sm">
+                  {step.description}
+                </p>
+                <p class="font-mono mt-3 inline-flex rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-gray-600">
+                  {step.output}
+                </p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Packages and prices. Better is the headline offer, Good is the smaller
+       alternative, and the foundation package is a callout row, not a third
+       equal column: the three are not the same kind of choice. -->
+  <section id="packages" class="border-b border-gray-200 bg-white py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-10 max-w-2xl">
+        <p class="mb-3 inline-flex items-center gap-2 font-mono text-xs font-extrabold uppercase tracking-widest">
+          <span class="rounded border border-black bg-brand-lime px-3 py-1 text-black shadow-[2px_2px_0px_#0D0F12]">
+            Packages and prices
+          </span>
+        </p>
+        <h2
+          class="font-display text-3xl font-black uppercase leading-none tracking-tight text-brand-dark sm:text-5xl"
+        >
+          Packages and prices.
+        </h2>
+        <p class="mt-4 text-sm font-medium leading-relaxed text-gray-700 sm:text-base">
+          One price, paid once. What differs between packages is what is included and what is
+          guaranteed.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- Better: the headline offer. -->
+        <article
+          class="rounded-3xl border-2 border-black bg-white p-6 shadow-[6px_6px_0px_#0D0F12] sm:p-8 lg:col-span-7"
+        >
+          <p class="mb-4 inline-flex items-center gap-2 font-mono text-xs font-extrabold uppercase tracking-widest">
+            <span class="rounded border border-black bg-brand-lime px-3 py-1 text-black shadow-[2px_2px_0px_#0D0F12]">
+              The package we recommend
+            </span>
+          </p>
+          <h3 class="font-display text-2xl font-black uppercase tracking-tight text-brand-dark">
+            Better
+          </h3>
+          <p class="mt-3 flex items-baseline gap-2">
+            <span class="font-display text-4xl font-black tabular-nums text-brand-dark sm:text-5xl">
+              Rp3,500,000
+            </span>
+            <span class="text-sm font-medium text-gray-600">one-time payment</span>
+          </p>
+          <ul class="mt-6 space-y-3">
+            <li class="flex items-start gap-3 text-sm font-medium leading-relaxed text-gray-700">
+              <Check class="mt-0.5 h-5 w-5 shrink-0 text-brand-dark" stroke-width={2.5} />
+              Full school profile
+            </li>
+            <li class="flex items-start gap-3 text-sm font-medium leading-relaxed text-gray-700">
+              <Check class="mt-0.5 h-5 w-5 shrink-0 text-brand-dark" stroke-width={2.5} />
+              Integrated admissions with a registration form
+            </li>
+            <li class="flex items-start gap-3 text-sm font-medium leading-relaxed text-gray-700">
+              <Check class="mt-0.5 h-5 w-5 shrink-0 text-brand-dark" stroke-width={2.5} />
+              News and a gallery you can manage yourself
+            </li>
+            <li class="flex items-start gap-3 text-sm font-medium leading-relaxed text-gray-700">
+              <Check class="mt-0.5 h-5 w-5 shrink-0 text-brand-dark" stroke-width={2.5} />
+              Operator training
+            </li>
+            <li class="flex items-start gap-3 text-sm font-medium leading-relaxed text-gray-700">
+              <Check class="mt-0.5 h-5 w-5 shrink-0 text-brand-dark" stroke-width={2.5} />
+              One year of maintenance: free bug fixes and WhatsApp support, up to 1 hour a month
+            </li>
+            <li class="flex items-start gap-3 text-sm font-medium leading-relaxed text-gray-700">
+              <Check class="mt-0.5 h-5 w-5 shrink-0 text-brand-dark" stroke-width={2.5} />
+              Second-year renewal price written in the contract
+            </li>
+          </ul>
+          <a
+            href={whatsappLink(waPreview)}
+            class="font-mono mt-8 inline-flex items-center gap-2 rounded-full border border-black bg-brand-lime px-6 py-3.5 text-xs font-black uppercase tracking-wider text-black shadow-[3px_3px_0px_#0D0F12] transition-all hover:bg-brand-lime-hover"
+          >
+            <MessageCircle class="h-4 w-4" stroke-width={2.5} />
+            Ask for a free preview
+          </a>
+        </article>
+
+        <!-- Good: the smaller alternative. -->
+        <article
+          class="rounded-3xl border-2 border-black bg-brand-surface p-6 shadow-[6px_6px_0px_#0D0F12] sm:p-8 lg:col-span-5"
+        >
+          <h3 class="font-display text-2xl font-black uppercase tracking-tight text-brand-dark">
+            Good
+          </h3>
+          <p class="mt-3 flex items-baseline gap-2">
+            <span class="font-display text-4xl font-black tabular-nums text-brand-dark sm:text-5xl">
+              Rp2,500,000
+            </span>
+            <span class="text-sm font-medium text-gray-600">one-time payment</span>
+          </p>
+          <ul class="mt-6 space-y-3">
+            <li class="flex items-start gap-3 text-sm font-medium leading-relaxed text-gray-700">
+              <Check class="mt-0.5 h-5 w-5 shrink-0 text-brand-dark" stroke-width={2.5} />
+              Full school profile
+            </li>
+            <li class="flex items-start gap-3 text-sm font-medium leading-relaxed text-gray-700">
+              <Check class="mt-0.5 h-5 w-5 shrink-0 text-brand-dark" stroke-width={2.5} />
+              Basic admissions form
+            </li>
+            <li class="flex items-start gap-3 text-sm font-medium leading-relaxed text-gray-700">
+              <Check class="mt-0.5 h-5 w-5 shrink-0 text-brand-dark" stroke-width={2.5} />
+              .sch.id domain and hosting for 1 year
+            </li>
+          </ul>
+          <p class="mt-6 rounded-xl border border-gray-300 bg-white p-4 text-xs font-medium leading-relaxed text-gray-700">
+            The full guarantee applies only to the Better and Best packages. This package carries
+            a 30-day bug-fix guarantee after launch.
+          </p>
+          <a
+            href={whatsappLink(waPreview)}
+            class="font-mono mt-6 inline-flex items-center gap-2 rounded-full border border-black bg-white px-6 py-3.5 text-xs font-extrabold uppercase tracking-wider text-brand-dark shadow-[3px_3px_0px_#0D0F12] transition-all hover:bg-brand-surface"
+          >
+            <MessageCircle class="h-4 w-4" stroke-width={2.5} />
+            Ask for a free preview
+          </a>
+        </article>
+      </div>
+
+      <!-- Foundation package: a callout row, not a third pricing column. -->
+      <div
+        class="mt-6 flex flex-col gap-4 rounded-3xl border-2 border-black bg-white p-6 shadow-[6px_6px_0px_#0D0F12] sm:p-8 lg:flex-row lg:items-center lg:justify-between"
+      >
+        <div>
+          <h3 class="font-display text-xl font-black uppercase tracking-tight text-brand-dark">
+            Running several units?
+          </h3>
+          <p class="mt-2 max-w-2xl text-sm font-medium leading-relaxed text-gray-700">
+            Foundation package: Rp3,500,000 for the first unit, plus Rp1,500,000 per additional
+            unit. Maintenance and guarantee are the same as the Better package.
+          </p>
+        </div>
+        <a
+          href={whatsappLink(waYayasan)}
+          class="font-mono inline-flex shrink-0 items-center gap-2 rounded-full border border-black bg-white px-6 py-3.5 text-xs font-extrabold uppercase tracking-wider text-brand-dark shadow-[3px_3px_0px_#0D0F12] transition-all hover:bg-brand-surface"
+        >
+          Ask about the foundation package
+          <ArrowUpRight class="h-4 w-4" stroke-width={2.5} />
+        </a>
+      </div>
+
+      <!-- Pilot. The slot count is real at publish time (3). Update the number
+           below and the closing date when a slot is taken. -->
+      <div
+        class="mt-6 rounded-3xl border-2 border-black bg-brand-lime p-6 shadow-[6px_6px_0px_#0D0F12] sm:p-8"
+      >
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <p class="font-mono text-xs font-extrabold uppercase tracking-widest text-black">
+              Pilot
+            </p>
+            <h3
+              class="font-display mt-2 text-2xl font-black uppercase leading-tight tracking-tight text-black sm:text-3xl"
+            >
+              The first 3 schools get the Better package for Rp2,500,000.
+            </h3>
+            <p class="mt-2 max-w-2xl text-sm font-medium leading-relaxed text-gray-800">
+              Closes 31 January 2027, or after 3 schools sign up. In exchange, pilot schools
+              become our first case studies and agree to be contacted by other schools.
+            </p>
+          </div>
+          <a
+            href={whatsappLink(waPilot)}
+            class="font-mono inline-flex shrink-0 items-center gap-2 rounded-full border border-black bg-brand-dark px-6 py-3.5 text-xs font-black uppercase tracking-wider text-white shadow-[3px_3px_0px_#FFFFFF] transition-all hover:bg-black"
+          >
+            Take a pilot slot
+            <ArrowUpRight class="h-4 w-4 text-brand-lime" stroke-width={2.5} />
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Guarantees. Dark, to give the page a definite middle and to make the
+       guarantees the most visible promise on the page. -->
+  <section class="border-b border-black bg-brand-dark py-16 text-white sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-10 max-w-2xl">
+        <p class="mb-3 inline-flex items-center gap-2 font-mono text-xs font-extrabold uppercase tracking-widest">
+          <span class="rounded border border-black bg-brand-lime px-3 py-1 text-black shadow-[2px_2px_0px_#FFFFFF]">
+            Guarantees
+          </span>
+        </p>
+        <h2
+          class="font-display text-3xl font-black uppercase leading-none tracking-tight text-white sm:text-5xl"
+        >
+          Three things we guarantee, in writing.
+        </h2>
+        <p class="mt-4 text-sm font-medium leading-relaxed text-gray-300 sm:text-base">
+          Not a promise on WhatsApp. All three are written in the contract before you pay.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+        {
+          guarantees.map((g, i) => (
+            <article class="rounded-3xl border border-white/20 bg-white/5 p-6 sm:p-8">
+              <p
+                class="font-display text-4xl font-black tabular-nums text-brand-lime"
+                aria-hidden="true"
+              >
+                {String(i + 1).padStart(2, '0')}
+              </p>
+              <g.icon class="mt-4 h-6 w-6 text-brand-lime" stroke-width={2} aria-hidden="true" />
+              <h3 class="font-display mt-3 text-xl font-black uppercase leading-tight tracking-tight text-white">
+                {g.title}
+              </h3>
+              <p class="mt-2 text-sm font-medium leading-relaxed text-gray-300">{g.description}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Bonuses. The letter illustration sits beside the three bonuses: the
+       letter is the foundation path, the chat is the follow-up. -->
+  <section id="bonuses" class="border-b border-gray-200 bg-white py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-6">
+          <figure class="relative overflow-hidden rounded-3xl border-2 border-black shadow-[8px_8px_0px_#0D0F12]">
+            <Picture
+              src={images.offerSurat.src}
+              formats={['webp']}
+              fallbackFormat="webp"
+              widths={[400, 600, 800, 1200]}
+              sizes="(min-width: 1024px) 45vw, 100vw"
+              alt="Illustration of a submission letter in an envelope beside a phone with chat bubbles"
+              loading="lazy"
+              decoding="async"
+              class="h-auto w-full"
+            />
+          </figure>
+          <figcaption class="mt-3 text-center text-xs font-medium text-gray-600">
+            The submission letter, and updates over WhatsApp.
+          </figcaption>
+        </div>
+
+        <div class="lg:col-span-6">
+          <p class="mb-3 inline-flex items-center gap-2 font-mono text-xs font-extrabold uppercase tracking-widest">
+            <span class="rounded border border-black bg-brand-lime px-3 py-1 text-black shadow-[2px_2px_0px_#0D0F12]">
+              Bonuses
+            </span>
+          </p>
+          <h2
+            class="font-display text-3xl font-black uppercase leading-none tracking-tight text-brand-dark sm:text-5xl"
+          >
+            Three bonuses, at no extra cost.
+          </h2>
+          <p class="mt-4 max-w-xl text-sm font-medium leading-relaxed text-gray-700 sm:text-base">
+            All three are included in the Better and Best packages. There is nothing extra to add.
+          </p>
+
+          <ul class="mt-8 space-y-6">
+            {
+              bonuses.map((b) => (
+                <li class="flex items-start gap-4">
+                  <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-black bg-brand-lime shadow-[3px_3px_0px_#0D0F12]">
+                    <b.icon class="h-5 w-5 text-black" stroke-width={2.25} aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h3 class="font-display text-lg font-black uppercase leading-tight tracking-tight text-brand-dark">
+                      {b.title}
+                    </h3>
+                    <p class="mt-1 text-sm font-medium leading-relaxed text-gray-700">
+                      {b.description}
+                    </p>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Faq items={faq} locale="en" />
+
+  <!-- Closing CTA. Dark, to echo the homepage Services band and give the page
+       a definite end. This is a next step, not a repeat of the pitch. -->
+  <section class="border-b border-black bg-brand-dark py-16 text-white sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+        <div class="lg:col-span-8">
+          <p class="font-mono mb-3 text-xs font-extrabold uppercase tracking-widest text-brand-lime">
+            Next step
+          </p>
+          <h2
+            class="font-display text-3xl font-black uppercase leading-none tracking-tight text-white sm:text-5xl"
+          >
+            Ask for a free preview today.
+          </h2>
+          <p class="mt-4 max-w-2xl text-sm font-medium leading-relaxed text-gray-300 sm:text-base">
+            Send us your school name. We make a sample design for free, and you decide whether it
+            is worth forwarding to the foundation.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-3 lg:col-span-4">
+          <a
+            href={whatsappLink(waPreview)}
+            class="font-mono inline-flex items-center justify-center gap-2 rounded-full border border-black bg-brand-lime px-6 py-3.5 text-xs font-black uppercase tracking-wider text-black shadow-[3px_3px_0px_#FFFFFF] transition-colors hover:bg-brand-lime-hover"
+          >
+            <MessageCircle class="h-4 w-4" stroke-width={2.5} />
+            Ask for a free preview
+          </a>
+
+          <a
+            href={`mailto:${site.emailProcurement}`}
+            class="font-mono inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-6 py-3.5 text-xs font-extrabold uppercase tracking-wider text-white transition-all hover:bg-white/20"
+          >
+            <Mail class="h-4 w-4" stroke-width={2.25} />
+            Email us
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
