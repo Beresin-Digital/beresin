@@ -20,6 +20,8 @@ const indonesian = lang === 'id';
 </section>}
 
 <script>
+  import { track } from '../lib/analytics';
+
   const banner = document.querySelector<HTMLElement>('#analytics-consent');
   const id = banner?.dataset.gaId;
   if (banner && id) {
@@ -74,5 +76,31 @@ const indonesian = lang === 'id';
       button.hidden = false;
       button.addEventListener('click', () => { banner.hidden = false; banner.querySelector<HTMLButtonElement>('button')?.focus(); });
     });
+
+    // CTA click events. track() no-ops until consent is granted, so the
+    // listener can be registered before the visitor chooses. Directory
+    // links carry their own event name and win over the generic WA event.
+    document.addEventListener('click', (event) => {
+      const link = (event.target as Element).closest<HTMLAnchorElement>('a[href]');
+      if (!link) return;
+      const directoryEvent = link.dataset.directoryClick;
+      if (directoryEvent) {
+        const directory = document.querySelector<HTMLElement>('[data-directory-event]');
+        track(directoryEvent, directory?.dataset.npsn ? { npsn: directory.dataset.npsn } : {});
+        return;
+      }
+      if (!link.href.startsWith('https://wa.me/')) return;
+      const ctaLocation = link.dataset.cta
+        ?? (link.closest('header') ? 'header' : link.closest('footer') ? 'footer' : 'page');
+      track('whatsapp_click', {
+        cta_location: ctaLocation,
+        cta_text: (link.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 60),
+      });
+    });
+
+    // Contact form success lands back with ?terkirim=1 (see /api/contact).
+    if (new URLSearchParams(location.search).get('terkirim') === '1') {
+      track('contact_form_submit');
+    }
   }
 </script>
