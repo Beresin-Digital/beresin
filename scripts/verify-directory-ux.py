@@ -121,11 +121,41 @@ with sync_playwright() as p:
         page.goto(base + profile, wait_until='networkidle')
         expect(page.locator('[data-profile-source]')).to_have_text('Data per 6 Okt 2026 · Sumber: Dapodik Kemendikdasmen')
         assert page.locator('[data-profile-source]').bounding_box()['y'] < page.locator('#school-contact').bounding_box()['y'] < page.locator('#school-facts').bounding_box()['y']
-        page.get_by_role('link', name='Hubungi sekolah', exact=True).click()
+        # Status and the first school contact are readable before any scrolling, including in Chrome's shorter viewport.
+        first_contact = page.locator('.contact-row').first
+        expect(page.locator('[data-profile-notice]')).to_contain_text('bukan website resmi')
+        box = first_contact.bounding_box()
+        assert box['y'] + box['height'] <= 700, box
+
+        bar = page.locator('[data-contact-bar]')
+        expect(bar).to_be_hidden()
+        manager = page.locator('[data-gate="pengelola"]')
+        parent = page.locator('[data-gate="orang-tua"]')
+        beresin = page.locator('main a[href*="wa.me"]')
+        for link in beresin.all():
+            expect(link).to_be_hidden()
+        manager.locator('summary').focus()
+        page.keyboard.press('Enter')
+        expect(beresin.first).to_be_visible()
+        expect(bar).to_be_visible()
+        assert 'wa.me' not in bar.inner_html()
+        parent.locator('summary').focus()
+        page.keyboard.press('Enter')
+        expect(manager).not_to_have_attribute('open', '')
+        expect(beresin.first).to_be_hidden()
+        expect(parent).to_contain_text('Beresin Digital bukan pihak sekolah')
+        parent.locator('a').click()
         heading = page.locator('#school-contact')
         expect(heading).to_be_focused()
         assert heading.bounding_box()['y'] >= page.locator('header').bounding_box()['height']
-        expect(page.locator('a[href^="tel:"]')).to_be_in_viewport()
+        expect(first_contact).to_be_in_viewport()
+        expect(bar).to_be_hidden()
+
+        page.goto(base + '/sekolah/di-yogyakarta/gunungkidul/70053659', wait_until='networkidle')
+        expect(page.locator('[data-school-contact]')).to_contain_text('belum ada di data kami')
+        expect(page.locator('[data-school-contact] a')).to_have_count(2)
+        expect(page.locator('[data-contact-bar]')).to_have_count(0)
+        page.goto(base + profile, wait_until='networkidle')
         assert errors == [], errors
         context.close()
 
@@ -192,7 +222,10 @@ with sync_playwright() as p:
         page.goto(base + region + '/halaman/9', wait_until='networkidle')
         expect(page.locator('[data-static-list] a').first).to_be_visible()
         page.goto(base + profile, wait_until='networkidle')
-        expect(page.get_by_role('link', name='Hubungi sekolah', exact=True)).to_have_attribute('href', '#school-contact')
+        expect(page.locator('.contact-row').first).to_be_visible()
+        expect(page.locator('main a[href*="wa.me"]').first).to_be_hidden()
+        page.locator('[data-gate="pengelola"] summary').click()
+        expect(page.locator('main a[href*="wa.me"]').first).to_be_visible()
         expect(page.locator('[data-copy-profile]')).to_be_hidden()
         page.locator('[data-profile-link] summary').click()
         expect(page.locator('#school-profile-url')).to_be_visible()
@@ -201,4 +234,4 @@ with sync_playwright() as p:
     finally:
         browser.close()
 
-print('Directory UX checks passed: search/filter URL, reload, history, global filter, mobile keyboard menu, contact shortcut, canonical copy/share, denied permissions, cancellation, and no-JS browse.')
+print('Directory UX checks passed: search/filter URL, reload, history, global filter, mobile keyboard menu, status notice, audience gate, contact bar, empty contacts, canonical copy/share, denied permissions, cancellation, and no-JS browse.')

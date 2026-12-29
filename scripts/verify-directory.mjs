@@ -3,6 +3,7 @@ import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { directory, directoryPaths, listingPath, regencies, sourceLabel, DIRECTORY_PAGE_SIZE } from '../src/lib/directory/data.ts';
 
+const site = { whatsappDisplay: readFileSync('src/data/site.ts', 'utf8').match(/whatsappDisplay: '([^']+)'/)[1] };
 const started = performance.now();
 const base = 'https://beresindigital.id';
 const paths = new Set([...directoryPaths, '/sekolah/cari']);
@@ -44,6 +45,12 @@ for (const path of [...directoryPaths, '/sekolah/cari']) {
   pageTitles.add(title);
   assert.match(html, /<html lang="id">/, path);
   assert.ok(html.includes(`<link rel="canonical" href="${base}${path}">`), path);
+  // Parents mistook Beresin's WhatsApp for the school's. The number stays out of every directory page's visible
+  // markup, and links to it exist only on the correction page and behind the profile's audience choice.
+  const visible = html.replace(/<script\b.*?<\/script>/gs, '');
+  assert.ok(!visible.includes(site.whatsappDisplay), `Beresin number is visible: ${path}`);
+  const outsideGate = visible.replace(/<details name="beresin-gate" data-gate="pengelola".*?<\/details>/s, '');
+  assert.equal(outsideGate.split('https://wa.me/').length - 1, path === '/sekolah/tentang-data' ? 1 : 0, `Ungated Beresin WhatsApp link: ${path}`);
   if (path !== '/sekolah/cari') assert.match(html, /rel="describedby" href="\/llms.txt"/);
   for (const match of html.matchAll(/href="(\/sekolah[^"?#]*)"/g)) {
     const target = match[1].replace(/\/$/, '');
@@ -58,17 +65,22 @@ for (const school of directory.schools) {
   assert.ok(html.indexOf(sourceLabel(school)) < html.indexOf('id="school-contact"'), `Source date precedes contact: ${school.npsn}`);
   assert.ok(html.indexOf('id="school-contact"') < html.indexOf('id="school-facts"'), `Contact precedes identity: ${school.npsn}`);
   assert.match(html, /id="school-contact"/);
+  assert.ok(html.indexOf('data-profile-notice') > 0 && html.indexOf('data-profile-notice') < html.indexOf('<h1'), `Notice precedes name: ${school.npsn}`);
+  assert.match(html, /data-gate="orang-tua".*?href="#school-contact"/s);
   assert.match(html, /data-share-profile/);
   assert.match(html, /data-copy-profile/);
   assert.ok(html.includes(`value="${base}${school.path}"`));
   if (school.phone || school.email || school.website) {
-    assert.match(html, /href="#school-contact"/);
-    assert.ok(html.includes('Kontak di atas berasal dari dataset atau koreksi yang sudah diperiksa.'), school.npsn);
-    assert.ok(!html.includes('Informasi kontak belum tersedia pada dataset.'), school.npsn);
+    if (school.phone) assert.ok(html.includes(`href="tel:${school.phone}"`), school.npsn);
+    if (school.email) assert.ok(html.includes(`href="mailto:${school.email}"`), school.npsn);
+    assert.match(html, /<nav data-contact-bar/);
+    assert.ok(html.includes('koreksi yang sudah diperiksa.'), school.npsn);
+    assert.ok(!html.includes('belum ada di data kami'), school.npsn);
   } else {
-    assert.ok(!html.includes('href="#school-contact"'), school.npsn);
-    assert.ok(!html.includes('Kontak di atas berasal dari dataset atau koreksi yang sudah diperiksa.'), school.npsn);
-    assert.ok(html.includes('Informasi kontak belum tersedia pada dataset.'), school.npsn);
+    assert.ok(!html.includes('<nav data-contact-bar'), school.npsn);
+    assert.ok(!html.includes('koreksi yang sudah diperiksa.'), school.npsn);
+    assert.ok(html.includes('Nomor telepon dan email sekolah ini belum ada di data kami.'), school.npsn);
+    assert.ok(html.includes('https://www.google.com/maps/search/'), school.npsn);
   }
   const blocks = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)].map(match => JSON.parse(match[1]));
   const entity = blocks.flatMap(block => block['@graph']).find(node => node['@type'] === 'School');

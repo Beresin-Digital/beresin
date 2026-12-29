@@ -13,13 +13,13 @@ Seluruh 337 NPSN pilot ada di CSV Sulawesi Selatan dengan wilayah yang sama. Man
 - Pencarian memakai JSON statis berisi identitas dan wilayah, dimuat ketika pengunjung mencari/filter. Tidak ada dependency pencarian baru. Indeks wilayah mencakup seluruh record wilayah, termasuk sekolah di halaman pagination lain.
 - Daftar HTML dipaginasi 40 sekolah per halaman. Search/filter memakai progressive enhancement; browse, profil, dan tautan CTA tetap tersedia tanpa JavaScript.
 - Pencarian dan filter memakai parameter URL `q`, `level`, dan `district`. Refresh serta Back/Forward memulihkan pilihan; reset menghapus ketiganya. Pencarian global juga menyediakan filter bentuk pendidikan. Pilihan filter yang tidak dikenal diabaikan.
-- Landing menyebut wilayah dalam dataset dan menautkan langsung ke daftar kabupaten/kota. Profil dengan kontak menyediakan tautan dekat judul menuju bagian kontak, dengan jarak untuk header sticky.
+- Landing menyebut wilayah dalam dataset dan menautkan langsung ke daftar kabupaten/kota. Profil menampilkan status halaman sebelum nama sekolah, lalu kontak sekolah langsung di bawah nama.
 - Profil menyediakan salin tautan kanonis serta menu berbagi bawaan ketika browser mendukungnya. Parameter pelacakan dan hash tidak ikut dibagikan. Jika clipboard ditolak atau tidak tersedia, tautan dipilih agar bisa disalin manual; tautan manual juga tersedia tanpa JavaScript. Pembatalan menu berbagi tidak dianggap kegagalan.
 - Metadata provinsi ditetapkan pada manifest dataset. Untuk CSV lintas kabupaten, nama wilayah berasal dari kolom `kabupaten`: `Kab.` menjadi `Kabupaten`, sedangkan `Kota` dipertahankan. Slug menghapus awalan administratif, memakai huruf kecil dan tanda hubung. Konflik nama pada slug yang sama menggagalkan build. Dataset per kabupaten dan format JSON pilot tetap didukung dengan metadata wilayah eksplisit.
 - Status negeri/swasta tidak diasumsikan dari nama file. Walaupun nama CSV memakai `sekolah-swasta`, sumber tidak memiliki kolom status; `schoolStatus` belum diisi sampai cakupannya dikonfirmasi.
 - Pemilik dataset mengonfirmasi tanggal scrape Sulawesi Selatan 6 Oktober 2026 dan DIY 8 Oktober 2026 dari Dapodik Kemendikdasmen (`https://sekolah.data.kemendikdasmen.go.id/`). Manifest menyimpan `sourceUpdatedAt: "2026-10-06"` dan `"2026-10-08"`. Tanggal tersebut adalah tanggal pengambilan dataset, bukan tanggal perubahan setiap record di Dapodik. Profil menampilkan tanggal sesuai provinsinya; halaman tentang data dan `/llms.txt` menyebut provinsi di samping sumber/tanggal.
 - Pengguna meminta impor kedua CSV dari `data-sekolah-lengkap.zip` pada sesi ini, melanjutkan direktori institusi dengan kontak yang sudah diotorisasi. Kedua sumber dicatat aktif dalam manifest. Otorisasi push/deploy tetap terpisah; tidak ada publikasi eksternal pada proses impor lokal ini.
-- Telepon sekolah menggunakan `tel:`; tidak dianggap sebagai WhatsApp. CTA Beresin memakai `whatsappLink()` dari `src/data/site.ts`.
+- Telepon sekolah menggunakan `tel:`; tidak dianggap sebagai WhatsApp. CTA Beresin memakai `whatsappLink()` dari `src/data/site.ts` dan hanya muncul di pilihan “Saya pengelola sekolah”. Halaman direktori tidak menampilkan nomor WhatsApp Beresin di header, menu, atau footer; `verify-directory.mjs` menggagalkan build jika nomor atau tautannya muncul di luar pilihan tersebut.
 - `/sitemap.xml` menjadi indeks untuk `/sitemap-site.xml` (situs/CMS) dan `/sekolah/sitemap.xml` (direktori). Sitemap direktori tidak memerlukan database. Pencarian tidak diindeks.
 - `lastmod` sitemap artikel mengikuti `updatedAt` CMS. Halaman utama dan direktori tidak memakai `lastmod` sampai tanggal perubahan kontennya tercatat; tanggal server menyala dan tanggal scrape tidak digunakan sebagai pengganti.
 - `/llms.txt` dibuat statis dari identitas situs dan metadata direktori, berisi ringkasan layanan, cakupan, keterbatasan data, dan tautan publik. Jumlah record dan tautan wilayah mengikuti dataset pada build. Halaman publik yang diindeks menautkannya melalui `rel="describedby"`. Format mengikuti [proposal llms.txt](https://llmstxt.org/); file ini tidak menjamin visibilitas GEO.
@@ -30,7 +30,9 @@ Desain mengikuti `design.md`: lime untuk tindakan utama, headline tebal, dan bor
 
 Kartu statis, hasil pencarian, dan rekomendasi memakai urutan bentuk pendidikan, nama, wilayah, lalu NPSN agar mudah dipindai. Alamat lengkap tersedia pada profil. Pada mobile, pencarian landing mendahului ringkasan cakupan. Filter wilayah memakai dua kolom untuk mengurangi panjang form; pilihan awal cukup bertuliskan “Semua” karena label field menjelaskan kategorinya. Input tetap 16 px dengan tinggi minimal 48 px.
 
-Profil menampilkan tanggal data dekat nama dan kontak sebelum tabel identitas. Lime menandai pencarian serta tombol menuju kontak sekolah; konsultasi dan koreksi Beresin memakai tombol putih serta pemisah netral agar tetap sekunder. Tombol berbagi ditempatkan dekat identitas dan membungkus pada layar sempit. Tautan manual memakai `details` agar alamat panjang tidak memenuhi area judul, sementara tetap bisa diakses tanpa JavaScript. Radius 12 px untuk kontrol dan 16 px untuk kelompok informasi mengikuti komponen yang ada. Tidak ada aset, dependency, atau animasi baru.
+Calon orang tua pernah mengira Beresin adalah pihak sekolah dan menanyakan pendaftaran ke WhatsApp Beresin. Karena itu profil memisahkan dua suara: bidang gelap berarti Beresin yang bicara (status halaman, bagian “Untuk pengelola sekolah”, footer), sedangkan putih dan lime milik sekolah. Di dalam profil, lime hanya dipakai untuk aksi menuju sekolah. Kontak sekolah berupa daftar dengan label eksplisit; kontak pertama yang tersedia menjadi aksi utama. Jika telepon, email, dan website tidak ada, profil menawarkan pencarian Google Maps, profil sumber, dan alamat, bukan kontak Beresin. Pada layar di bawah 1024 px, bar bawah berisi kontak sekolah muncul setelah daftar kontak lewat dari layar. Pilihan “Anda siapa?” memakai `<details name>` sehingga tetap berfungsi tanpa JavaScript.
+
+Profil menampilkan tanggal data dekat nama dan kontak sebelum tabel identitas. Tombol berbagi ditempatkan setelah identitas dan membungkus pada layar sempit. Tautan manual memakai `details` agar alamat panjang tidak memenuhi area judul, sementara tetap bisa diakses tanpa JavaScript. Radius 12 px untuk kontrol dan 16 px untuk kelompok informasi mengikuti komponen yang ada. Tidak ada aset, dependency, atau animasi baru.
 
 Gunakan Node.js 24 dan pnpm 10:
 
@@ -68,7 +70,7 @@ Build gagal bila identitas wajib tidak valid, sumber hilang, header CSV tidak di
 
 ## Koreksi manual
 
-Tim yang memegang WhatsApp bisnis menerima permintaan dari tombol koreksi pada profil. Verifikasi pengaju dan bukti perubahan secara manual, lalu catat koreksi di `data/directory/corrections.json`:
+Tim yang memegang WhatsApp bisnis menerima permintaan dari tombol koreksi di bagian “Untuk pengelola sekolah” pada profil. Verifikasi pengaju dan bukti perubahan secara manual, lalu catat koreksi di `data/directory/corrections.json`:
 
 ```json
 [

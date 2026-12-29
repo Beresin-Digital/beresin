@@ -5,9 +5,14 @@ import { dicts, localizePath, switchPath, type Locale } from '../i18n';
 
 interface Props {
   locale?: Locale;
+  /**
+   * School directory pages. Parents mistake Beresin for the school there, so
+   * the header drops its contact CTAs and names whose contact page it links to.
+   */
+  directory?: boolean;
 }
 
-const { locale = 'en' } = Astro.props;
+const { locale = 'en', directory = false } = Astro.props;
 const d = dicts[locale];
 
 const navItems = [
@@ -16,7 +21,7 @@ const navItems = [
   { label: d.nav.portfolio, href: localizePath('/portfolio', locale) },
   { label: d.nav.about, href: localizePath('/about', locale) },
   { label: d.nav.articles, href: localizePath('/articles', locale) },
-  { label: d.nav.contact, href: localizePath('/contact', locale) },
+  { label: directory ? 'Kontak Beresin' : d.nav.contact, href: localizePath('/contact', locale) },
 ];
 
 const homeHref = locale === 'en' ? '/en' : '/';
@@ -85,22 +90,22 @@ const isCurrent = (href: string) => !href.includes('#') && href === currentPath;
         {locale === 'id' ? (
           <span aria-current="true" class="text-black">ID</span>
         ) : (
-          <a href={otherLocalePath} class="text-gray-500 transition-colors hover:text-black">ID</a>
+          <a href={otherLocalePath} class="text-gray-600 transition-colors hover:text-black">ID</a>
         )}
         <span aria-hidden="true" class="text-gray-300">|</span>
         {locale === 'en' ? (
           <span aria-current="true" class="text-black">EN</span>
         ) : (
-          <a href={otherLocalePath} class="text-gray-500 transition-colors hover:text-black">EN</a>
+          <a href={otherLocalePath} class="text-gray-600 transition-colors hover:text-black">EN</a>
         )}
       </div>
-      <a
+      {!directory && <a
         href={localizePath('/contact', locale)}
         class="flex items-center gap-2 rounded-full border border-black bg-brand-lime px-5 py-2.5 text-xs font-extrabold text-black shadow-[3px_3px_0px_#0D0F12] transition-all hover:-translate-x-px hover:-translate-y-px hover:bg-brand-lime-hover"
       >
         {d.nav.getInTouch}
         <ArrowUpRight class="h-4 w-4" stroke-width={2.5} />
-      </a>
+      </a>}
     </div>
 
     <!-- Mobile menu: CSS-only via <details>, no JS required to open/close.
@@ -156,18 +161,18 @@ const isCurrent = (href: string) => !href.includes('#') && href === currentPath;
             {locale === 'id' ? (
               <span aria-current="true" class="text-black">ID</span>
             ) : (
-              <a href={otherLocalePath} class="text-gray-500 transition-colors hover:text-black">ID</a>
+              <a href={otherLocalePath} class="text-gray-600 transition-colors hover:text-black">ID</a>
             )}
             <span aria-hidden="true" class="text-gray-300">|</span>
             {locale === 'en' ? (
               <span aria-current="true" class="text-black">EN</span>
             ) : (
-              <a href={otherLocalePath} class="text-gray-500 transition-colors hover:text-black">EN</a>
+              <a href={otherLocalePath} class="text-gray-600 transition-colors hover:text-black">EN</a>
             )}
           </div>
         </div>
 
-        <div class="mx-auto max-w-7xl border-t border-gray-100 px-4 py-5 sm:px-6 lg:px-8">
+        {!directory && <div class="mx-auto max-w-7xl border-t border-gray-100 px-4 py-5 sm:px-6 lg:px-8">
           <a
             href={whatsappLink(d.waMessages.discussProject)}
             target="_blank"
@@ -177,7 +182,7 @@ const isCurrent = (href: string) => !href.includes('#') && href === currentPath;
             <MessageCircle class="h-4 w-4" stroke-width={2.5} aria-hidden="true" />
             {d.nav.chatWhatsapp}
           </a>
-        </div>
+        </div>}
       </div>
     </details>
   </div>

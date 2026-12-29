@@ -20,6 +20,7 @@ interface Props {
   locale?: Locale;
   /** Passed through to SEO: false where no 1:1 hreflang pair exists. */
   hreflang?: boolean;
+  /** School directory pages: Beresin contact CTAs are kept out of the shell. */
   directory?: boolean;
   /**
    * LCP image preload: `{ srcset, sizes }` from `getImage`, rendered as a
@@ -76,13 +77,13 @@ const locale: Locale = props.locale ?? props.lang ?? 'en';
       {locale === 'id' ? 'Lewati ke konten utama' : 'Skip to main content'}
     </a>
 
-    <Header locale={locale} />
+    <Header locale={locale} directory={props.directory} />
 
     <main id="main">
       <slot />
     </main>
 
-    <Footer locale={locale} />
+    <Footer locale={locale} directory={props.directory} />
     {!props.directory && <ConsultModal locale={locale} />}
     <Analytics lang={locale} />
   </body>
