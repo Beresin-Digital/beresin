@@ -79,16 +79,12 @@ const indonesian = lang === 'id';
 
     // CTA click events. track() no-ops until consent is granted, so the
     // listener can be registered before the visitor chooses. Directory
-    // links carry their own event name and win over the generic WA event.
+    // links are tracked by DirectoryLayout; tracking them here too would
+    // count every click twice.
     document.addEventListener('click', (event) => {
       const link = (event.target as Element).closest<HTMLAnchorElement>('a[href]');
       if (!link) return;
-      const directoryEvent = link.dataset.directoryClick;
-      if (directoryEvent) {
-        const directory = document.querySelector<HTMLElement>('[data-directory-event]');
-        track(directoryEvent, directory?.dataset.npsn ? { npsn: directory.dataset.npsn } : {});
-        return;
-      }
+      if (link.dataset.directoryClick) return;
       if (!link.href.startsWith('https://wa.me/')) return;
       const ctaLocation = link.dataset.cta
         ?? (link.closest('header') ? 'header' : link.closest('footer') ? 'footer' : 'page');
