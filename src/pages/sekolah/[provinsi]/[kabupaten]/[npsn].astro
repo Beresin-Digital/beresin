@@ -7,7 +7,7 @@ import { site, whatsappLink } from '../../../../data/site';
 export function getStaticPaths() { return schools.map(school => ({ params: { provinsi: school.provinceSlug, kabupaten: school.regencySlug, npsn: school.npsn.toLowerCase() }, props: { school } })); }
 const { school } = Astro.props;
 const url = site.url + school.path;
-const description = `${school.name}, ${school.educationLevel} di ${school.district ? `${school.district}, ` : ''}${school.regency}, ${school.province}. NPSN ${school.npsn}. Profil di direktori sekolah Beresin Digital, bukan website resmi sekolah.`;
+const description = `${school.name}, ${school.educationLevel} di ${school.district ? `${school.district}, ` : ''}${school.regency}, ${school.province}. NPSN ${school.npsn}. ${school.phone || school.email || school.website ? 'Alamat dan kontak untuk bertanya PPDB/SPMB langsung ke sekolah.' : 'Alamat sekolah untuk bertanya PPDB/SPMB langsung.'} Direktori Beresin Digital, bukan website resmi sekolah.`;
 const related = relatedSchools(school);
 const facts = [
   ['NPSN', school.npsn], ['Bentuk pendidikan', school.educationLevel], ['Status', school.schoolStatus], ['Akreditasi', school.accreditation], ['Alamat', school.address], ['Dusun / kampung', school.village], ['Kecamatan', school.district], ['Kabupaten / kota', school.regency], ['Provinsi', school.province], ['Kode pos', school.postalCode], ['Yayasan', school.foundationName],
@@ -39,7 +39,7 @@ const newTab = { target: '_blank', rel: 'noopener noreferrer' };
   <div slot="notice" data-profile-notice class="bg-brand-dark text-white">
     <div class="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
       <p class="text-base font-extrabold leading-normal [overflow-wrap:anywhere]">Ini halaman direktori sekolah, bukan website resmi {school.name}.</p>
-      <p class="mt-1 text-sm leading-relaxed text-gray-300">Beresin Digital bukan pihak sekolah. {primary ? 'Untuk pendaftaran, hubungi sekolah lewat kontak di bawah.' : 'Untuk pendaftaran, tanyakan langsung ke sekolah.'}</p>
+      <p class="mt-1 text-sm leading-relaxed text-gray-300">Beresin Digital bukan pihak sekolah. {primary ? 'Untuk pendaftaran (PPDB/SPMB), hubungi sekolah lewat kontak di bawah.' : 'Untuk pendaftaran (PPDB/SPMB), tanyakan langsung ke sekolah.'}</p>
     </div>
   </div>
 
@@ -73,7 +73,7 @@ const newTab = { target: '_blank', rel: 'noopener noreferrer' };
           </a></li>}
         </ul>
         {school.address && <p class="mt-4 text-base leading-relaxed">Atau datang langsung ke alamat sekolah: {school.address}, {area}.</p>}
-        <p class="mt-3 text-sm leading-relaxed text-gray-600">Beresin Digital tidak punya informasi pendaftaran sekolah ini.</p>
+        <p class="mt-3 text-sm leading-relaxed text-gray-600">Beresin Digital tidak punya informasi PPDB/SPMB sekolah ini.</p>
       </>}
     </section>
     <section aria-labelledby="school-facts">
@@ -126,7 +126,7 @@ const newTab = { target: '_blank', rel: 'noopener noreferrer' };
         <details name="beresin-gate" data-gate="orang-tua">
           <summary>Saya orang tua atau calon siswa <ChevronDown size={20} aria-hidden="true" class="shrink-0" /></summary>
           <div class="space-y-3 px-4 pt-2 pb-4">
-            <p class="text-sm leading-relaxed text-gray-300">Beresin Digital bukan pihak sekolah, jadi kami tidak bisa menjawab soal pendaftaran, biaya, atau jadwal. Tanyakan langsung ke {school.name}.</p>
+            <p class="text-sm leading-relaxed text-gray-300">Beresin Digital bukan pihak sekolah, jadi kami tidak bisa menjawab soal PPDB/SPMB, biaya, atau jadwal. Tanyakan langsung ke {school.name}.</p>
             <a href="#school-contact" class="directory-button w-full bg-brand-lime text-black">{primary ? 'Lihat kontak sekolah' : 'Lihat cara menghubungi sekolah'}</a>
           </div>
         </details>
